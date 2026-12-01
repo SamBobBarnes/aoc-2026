@@ -6,4 +6,4 @@ class Part1(BasePart):
     super().__init__(4, 1)
 
   def run(self):
-    return super().run()
+    return "\n".join(self.get_input_lines())
