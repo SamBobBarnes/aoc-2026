@@ -1,0 +1,9 @@
+﻿from days.base_part import BasePart
+
+
+class Part1(BasePart):
+  def __init__(self):
+    super().__init__(7, 1)
+
+  def run(self):
+    return super().run()

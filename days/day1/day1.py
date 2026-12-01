@@ -1,0 +1,7 @@
+﻿from days.day1.part1 import Part1
+from days.day1.part2 import Part2
+
+
+class Day1:
+  part1 = Part1()
+  part2 = Part2()
