@@ -1,8 +1,12 @@
-﻿import time
+﻿import os
+import time
 from enum import Enum
 
 
 def get_file(filename) -> str:
+  if not os.path.isfile(filename):
+    with open(filename, 'w', encoding="utf-8") as file:
+      file.write("Replace me\n")
   with open(filename, 'r', encoding='utf-8-sig') as file:
     return file.read()
 
