@@ -3,7 +3,7 @@
 
 class Part2(BasePart):
   def __init__(self):
-    super().__init__(6, 2)
+    super().__init__(6, 2, test=True)
 
   def run(self):
     return "\n".join(self.get_input_lines())
