@@ -108,6 +108,14 @@ class Point:
     return self
 
 
+'''
+Generates a list of Points that cover every point from [x1,y1]-[x2,y2] inclusive
+'''
+def matrixPointsFor(x1:int,y1:int,x2:int,y2:int) -> list[Point]:
+  pairs = [(x,y) for x in range(x1,x2+1) for y in range(y1,y2+1)]
+  return list(map(lambda p: Point(p[0],p[1]),pairs))
+
+
 class BasePart:
   def __init__(self, day: int, part: int, test: bool = False):
     self.day = day
