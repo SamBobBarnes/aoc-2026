@@ -11,7 +11,7 @@ from days.day10.day10 import Day10
 from days.day11.day11 import Day11
 from days.day12.day12 import Day12
 
-day = 2
+day = 3
 
 match day:
   case 1:
