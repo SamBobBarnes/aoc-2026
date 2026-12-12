@@ -1,45 +1,56 @@
-﻿from days.base_part import BasePart
+﻿
+from days.base_part import BasePart
 
 chars = ["r","o","y","g","b","v"]
 
-def isMatch(instrs,code):
-  for i in range(0,len(code),len(instrs)):
-    if code[i:len(instrs)] != instrs:
-      for j in range(0,len(instrs)):
-        if i + j < len(code) and code[i+j] != "?" and code[i+j] != instrs[j]:
-          return False
-  return True
-
-def genInstrs(code_frag:str,depth:int = 0) -> list[str]:
-  if depth == len(code_frag):
-    return [code_frag]
-  list = []
-  if code_frag[depth] == "?":
-    for char in chars:
-      if depth+1 == len(code_frag):
-        new_code = f"{code_frag[0:depth]}{char}"
-      else:
-        new_code = f"{code_frag[0:depth]}{char}{code_frag[depth+1:]}"
-      list.extend(genInstrs(new_code,depth+1))
-  else:
-    list.extend(genInstrs(code_frag,depth+1))
-  return list
-
-def getCodeInstrs(code):
-  for l in range(1,len(code)+1):
-    list = genInstrs(code[0:l])
-    for instr in list:
-      if isMatch(instr,code):
-        return instr
-  return ""
-
 class Part2(BasePart):
   def __init__(self):
-    super().__init__(4, 2, test=True)
+    super().__init__(4, 2)
 
   def run(self):
-    code = "".join(self.get_input_lines())
-    instr = getCodeInstrs(code)
-    total = len(instr)
+    input = "".join(self.get_input_lines())
+    total = 0
+    # codes = self.get_input_lines()
+    codes = [input]
+
+
+    for code in codes:
+      t = 0
+      letters = {}
+      for i,char in enumerate(code):
+        if char != "?":
+          letters[char] = 1
+          t += 1
+      if t <= 1:
+        total += 1
+      else:
+        letters = letters.keys()
+        for m in range(2,len(code)):
+          set = ["?"]*m
+          working = True
+          for i in range(0,m):
+            if not working:
+              break
+            for ci in range(0,len(code),m):
+              if ci+i >= len(code):
+                continue
+              char = code[ci+i]
+              if char == "?":
+                continue
+              if set[i] == "?":
+                set[i] = char
+                continue
+              if set[i] != char:
+                # print(f"len {m} doesnt work for {code}")
+                working = False
+                break
+
+          for l in letters:
+            if not l in set:
+              working = False
+          if working:
+            # print(f"{m} works for {code}")
+            total += m
+            break
 
     return f"{total}"
