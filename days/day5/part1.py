@@ -43,8 +43,7 @@ class Part1(BasePart):
   def run(self):
     buttons = self.get_input().split(" ")
     ops = sorted(list(map(lambda x: int(x),set(getOptions("0",0,buttons)))))
-    for l in ops:
-      print(l)
+
     total = sum(ops)
 
 
