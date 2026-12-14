@@ -1,10 +1,11 @@
-﻿from math import floor
+﻿
+from math import floor
 
 from days.base_part import BasePart
 
 class Part1(BasePart):
   def __init__(self):
-    super().__init__(6, 1)
+    super().__init__(6, 1,True)
 
   def run(self):
     conns = self.get_input_lines()
@@ -31,54 +32,35 @@ class Part1(BasePart):
       elif len(wires) == 3:
         edge_nodes.append(id)
 
-    width = 0
-    height = 0
-    edge_i = 0
+    row = 1
+    col = 1
 
-    edges[0].append(corners[0])
-    current = grid[corners[0]][0]
-    edges[0].append(current)
-
+    node_map:list[list[int]] = [[corners[0],grid[corners[0]][0]],[grid[corners[0]][1]]]
     while True:
-      wire = list(filter(lambda x: (x in edge_nodes or x in corners) and x not in edges[edge_i] and (edge_i == 0 or x not in edges[edge_i-1]),grid[current]))[0]
-      edges[edge_i].append(wire)
-      if wire in corners:
-        if len(edges[3]) > 0:
-          break
-        if edge_i == 0:
-          width = len(edges[edge_i])
-        elif edge_i == 1:
-          height = len(edges[edge_i])
-        edge_i += 1
-        edges[edge_i].append(wire)
 
-      current = wire
+      top = node_map[row-1][col]
+      left = node_map[row][col-1]
+      top_left = node_map[row-1][col-1]
+      top_wires = grid[top]
+      left_wires = grid[left]
+      current = next(filter(lambda x: x in left_wires and x != top_left,top_wires))
+      node_map[row].append(current)
+      if current in corners:
+        break
+      if current in edge_nodes:
+        next_row0 = next(filter(lambda x: x != node_map[row-1][0] and x != node_map[row][1],grid[node_map[row][0]]))
+        row += 1
+        node_map.append([next_row0])
+        col = 0
 
-    center_w = floor(width/2)
-    center_h = floor(height/2)
+      col += 1
+      if row == 1 and top not in corners:
+        current = next(filter(lambda x: x in left_wires and x != top_left,top_wires))
 
-    top = edges[0][center_w]
 
-    right = edges[1][center_h]
 
-    bottom = edges[2][center_w]
+    width = len(node_map[0])
+    height = len(node_map)
 
-    left = edges[3][center_h]
 
-    def find_tails(current:int,path:list[int],depth:int,goal:int) -> list[int]:
-      tails = []
-      if depth == goal:
-        return [current]
-      wires = list(filter(lambda x: x not in path and x not in edge_nodes and x not in corners,grid[current]))
-      for wire in wires:
-        tails.extend(find_tails(wire,[*path,current],depth + 1, goal))
-      return list(set(tails))
-
-    top_tails = find_tails(top,[],0,center_h)
-    bottom_tails = find_tails(bottom,[],0,center_h)
-    left_tails = find_tails(left,[],0,center_w)
-    right_tails = find_tails(right,[],0,center_w)
-
-    center = list(filter(lambda x: x in bottom_tails and x in right_tails and x in left_tails,top_tails))[0]
-
-    return f"{center}"
+    return f"{node_map[floor(height/2)][floor(width/2)]}"
