@@ -26,6 +26,21 @@ class Point:
   def __repr__(self):
     return self.__str__()
 
+  def __add__(self, other):
+    if isinstance(other, Point):
+      return Point(self.x+other.x,self.y+other.y,self.z+other.z)
+
+    return NotImplemented
+
+  def __iadd__(self, other):
+    if isinstance(other, Point):
+      self.x += other.x
+      self.y += other.y
+      self.z += other.z
+    else:
+      return NotImplemented
+    return self
+
   def to_string(self):
     return self.__str__()
 

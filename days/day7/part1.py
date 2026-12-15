@@ -1,4 +1,5 @@
 ﻿from enum import Enum
+from math import floor
 
 from days.base_part import BasePart, Point
 
@@ -9,10 +10,10 @@ class Operation(Enum):
   IsAt = 2
 
 class Direction:
-  coord:Point|None = None
+  coord:Point|None = None # `From` offset or `IsAt` actual
   operation:Operation = Operation.Tilt
-  a_id:str|None = None
-  b_id:str|None = None
+  a_id:str|None = None # between ref a
+  b_id:str|None = None # From ref and between ref b
 
   def __init__(self,line:str):
     parts = line.split(" ")
@@ -35,18 +36,51 @@ class Direction:
 
 class Part1(BasePart):
   def __init__(self):
-    super().__init__(7, 1, True)
+    super().__init__(7, 1)
 
   def run(self):
     input = self.get_input_lines()
 
     refs = {}
 
-    shovel = next(filter(lambda x: x.startswith("SHOVEL"),input))
+    for line in input:
+      refs[line.split(" ")[0]] = Direction(line)
 
-    # todo: recurse back from shovel until all bits have locations
+    def recurse(label:str) -> Point:
+      dir:Direction = refs[label]
+      if dir.operation == Operation.IsAt:
+        if dir.coord is None:
+          raise ValueError(f"{label} coord should be defined if operation == `IsAt`")
+        return dir.coord
 
+      if dir.operation == Operation.From:
+        if dir.b_id == None:
+          raise ValueError(f"{label} b_id should be defined if operation == `From`")
+        coord = recurse(dir.b_id)
+        if dir.coord == None:
+          raise ValueError(f"{label} coord should be defined if operation == `From`")
+        dir.coord += coord
+        dir.operation = Operation.IsAt
+        dir.b_id = None
+        return dir.coord
 
+      if dir.operation == Operation.Between:
+        if dir.a_id == None:
+          raise ValueError(f"{label} a_id should be defined if operation == `Between`")
+        if dir.b_id == None:
+          raise ValueError(f"{label} b_id should be defined if operation == `Between`")
 
+        a_coord = recurse(dir.a_id)
+        b_coord = recurse(dir.b_id)
+        if abs(a_coord.x-b_coord.x) % 2 != 0 or abs(a_coord.y-b_coord.y) % 2 != 0:
+          raise ValueError(f"the diff between {a_coord} and {b_coord} will not have an integer center")
+        offset = Point(floor(abs(a_coord.x-b_coord.x)/2),floor(abs(a_coord.y-b_coord.y)/2))
+        dir.coord = Point(min(a_coord.x,b_coord.x)+offset.x,min(a_coord.y,b_coord.y)+offset.y)
+        dir.operation = Operation.IsAt
+        dir.a_id = None
+        dir.b_id = None
+        return dir.coord
 
-    return f""
+      raise ValueError(f"{label} has an invalid operation value of {dir.operation}")
+
+    return f"{recurse("SHOVEL")}"
