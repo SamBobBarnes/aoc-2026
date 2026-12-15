@@ -41,6 +41,9 @@ class Point:
       return NotImplemented
     return self
 
+  def invert(self):
+    return Point(-self.x,-self.y,-self.z)
+
   def to_string(self):
     return self.__str__()
 
