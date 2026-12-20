@@ -11,6 +11,8 @@
 # L connects to the tile above it and the tile to the right.
 # J connects to the tile above it and the tile to the left.
 
+def insertChar(char,index,string):
+  return string[index] + char + string[index+1:]
 
 class Part1(BasePart):
   def __init__(self):
@@ -22,6 +24,45 @@ class Part1(BasePart):
     traces_fixed = 0
 
     while True:
+      for y, row in enumerate(board):
+        for x, trace in enumerate(row):
+          if trace == ".":
+            up = False
+            down = False
+            right = None
+            left = None
+            if y != 0:
+              match board[y-1][x]:
+                case "|" | "F" | "7":
+                  up = True
+
+            if y != len(board)-1:
+              match board[y+1][x]:
+                case "|" | "J" | "L":
+                  down = True
+            if x != len(board[0]):
+              match board[y][x+1]:
+                case "-" | "J" | "7":
+                  right = True
+            if x != 0:
+              match board[y][x-1]:
+                case "-" | "L" | "F":
+                  left = True
+
+            faces = [up,right,down,left]
+            def isOne(b):
+              if b:
+                return 1
+              return 0
+            total = sum(list(map(lambda x: isOne(x),faces)))
+            if total != 2:
+              continue
+
+            if up and down:
+              insertChar("|",x,board[y])
+
+
+
 
 
       if traces_fixed == 0: break
