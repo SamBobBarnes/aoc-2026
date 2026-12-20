@@ -29,32 +29,26 @@ def find_root(i:int,seed_len:int):
   if i < seed_len:
     return i
   n = get_termial_root(i-seed_len+1)
-  n_min1_len = get_termial_len(n-1,seed_len)
-  offset = i-1 - n_min1_len
-  original_pos = n-1+n - offset-1
+  total_len = get_termial_len(n)+seed_len
+  offset = total_len-i-1
+  original_pos = n-1+offset
 
   return find_root(original_pos,seed_len)
 
 class Part2(BasePart):
   def __init__(self):
-    super().__init__(8, 2, test=True)
+    super().__init__(8, 2)
 
   def run(self):
     input = self.get_input_lines()
 
     seed = input[0].split(" ")[1]
-    # start = int(input[1].split(" ")[2]) + 100000000000000
-    start = int(input[1].split(" ")[2])
+    start = int(input[1].split(" ")[2]) + 100000000000000
     length = int(input[2].split(" ")[2])
 
     password = ""
 
     for i in range(start-1,start+length-1):
       password = f"{password}{seed[find_root(i,len(seed))]}"
-
-    #                                                                      v vvvvvvv
-    # abcde a cb edc caed ebcae cdebca accdebc deaccdeb bedeaccde acbedeaccd ceacbedeacc
-    # 01234 5 67 890 1234 56789 012345 6789012 34567890 123456789 0123456789 01234567890
-    # 0            1            2          3          4           5          6         7
 
     return password
