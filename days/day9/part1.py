@@ -5,7 +5,7 @@ def insertChar(char,index,string):
 
 class Part1(BasePart):
   def __init__(self):
-    super().__init__(9, 1, test=True)
+    super().__init__(9, 1)
 
   def run(self):
     board = self.get_input_lines()
@@ -77,7 +77,7 @@ class Part1(BasePart):
               elif left == 1:
                 board[y] = insertChar("7",x,board[y])
                 traces_fixed += 1
-            elif right == -1 and left == 1:
+            elif right == 1 and left == 1:
               board[y] = insertChar("-",x,board[y])
               traces_fixed += 1
 
