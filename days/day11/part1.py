@@ -3,7 +3,7 @@
 
 class Part1(BasePart):
   def __init__(self):
-    super().__init__(11, 1)
+    super().__init__(11, 1,True)
 
   def run(self):
     instructions = self.get_input_lines()
